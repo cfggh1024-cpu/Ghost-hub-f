@@ -1,0 +1,144 @@
+--[[
+    GHOST HUB - THE ULTIMATE POWER (V6)
+    O Fast Attack mais rápido e poderoso disponível.
+]]
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local VirtualUser = game:GetService("VirtualUser")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+_G.GhostUltimate = false
+
+-- ===============================================================
+-- O MOTOR SUPREMO (ATAQUE MULTI-THREAD)
+-- ===============================================================
+local function UltimateAttack()
+    -- Conexão paralela para velocidade infinita
+    RunService.Stepped:Connect(function()
+        if _G.GhostUltimate then
+            pcall(function()
+                -- 1. Bypass do Framework de Combate (Remove o Delay)
+                local combatFramework = require(LocalPlayer.PlayerScripts.CombatFramework)
+                local controller = combatFramework.activeController
+                
+                if controller then
+                    controller.attackInterval = 0
+                    controller.maxCombo = 1
+                    
+                    -- 2. Ataque Triplo por Frame (Multiplica o dano por 3)
+                    controller:attack()
+                    ReplicatedStorage.RigControllerEvent:FireServer("attack")
+                    VirtualUser:CaptureController()
+                    VirtualUser:ClickButton1(Vector2.new(9e9, 9e9))
+                    
+                    -- 3. Super Registro (Garante que o hit conte a 50m)
+                    if controller.hitboxMagnitude then
+                        controller.hitboxMagnitude = 60
+                    end
+                end
+            end)
+        end
+    end)
+end
+
+-- ===============================================================
+-- INTERFACE 2D DARK MODERN (CLEAN & POWERFUL)
+-- ===============================================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GhostUltimate"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- Main Frame (Visual 2D Minimalista)
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 250, 0, 150)
+Main.Position = UDim2.new(0.5, -125, 0.5, -75)
+Main.BackgroundColor3 = Color3.fromRGB(5, 5, 5) -- Preto profundo
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = ScreenGui
+
+-- Borda Neon 2D
+local Stroke = Instance.new("UIStroke")
+Stroke.Thickness = 2
+Stroke.Color = Color3.fromRGB(255, 0, 0) -- Vermelho "Power"
+Stroke.Parent = Main
+
+local Title = Instance.new("TextLabel")
+Title.Text = "GHOST HUB ULTIMATE"
+Title.Font = Enum.Font.GothamBlack
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Parent = Main
+
+-- Botão de Poder Máximo
+local PowerBtn = Instance.new("TextButton")
+PowerBtn.Text = "ATIVAR PODER MÁXIMO"
+PowerBtn.Font = Enum.Font.GothamBold
+PowerBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+PowerBtn.TextSize = 14
+PowerBtn.Size = UDim2.new(0, 210, 0, 50)
+PowerBtn.Position = UDim2.new(0.5, -105, 0, 50)
+PowerBtn.BackgroundColor3 = Color3.fromRGB(30, 0, 0)
+PowerBtn.BorderSizePixel = 0
+PowerBtn.Parent = Main
+
+local Status = Instance.new("TextLabel")
+Status.Text = "MODO: STANDBY"
+Status.Font = Enum.Font.Gotham
+Status.TextColor3 = Color3.fromRGB(100, 100, 100)
+Status.TextSize = 10
+Status.Position = UDim2.new(0, 0, 0, 105)
+Status.Size = UDim2.new(1, 0, 0, 20)
+Status.BackgroundTransparency = 1
+Status.Parent = Main
+
+local Mini = Instance.new("TextButton")
+Mini.Text = "[ MINIMIZAR ]"
+Mini.Font = Enum.Font.Gotham
+Mini.TextColor3 = Color3.fromRGB(150, 150, 150)
+Mini.TextSize = 10
+Mini.Size = UDim2.new(1, 0, 0, 20)
+Mini.Position = UDim2.new(0, 0, 0, 125)
+Mini.BackgroundTransparency = 1
+Mini.Parent = Main
+
+-- Ícone de Reabrir (Botão G)
+local G = Instance.new("TextButton")
+G.Text = "G"
+G.Size = UDim2.new(0, 45, 0, 45)
+G.Position = UDim2.new(0, 10, 0.5, -22)
+G.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+G.TextColor3 = Color3.fromRGB(255, 0, 0)
+G.Font = Enum.Font.GothamBlack
+G.Visible = false
+G.Parent = ScreenGui
+Instance.new("UIStroke", G).Color = Color3.fromRGB(255, 0, 0)
+
+-- LOGICA
+PowerBtn.MouseButton1Click:Connect(function()
+    _G.GhostUltimate = not _G.GhostUltimate
+    if _G.GhostUltimate then
+        PowerBtn.Text = "PODER ATIVO"
+        PowerBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+        Stroke.Color = Color3.fromRGB(255, 255, 255)
+        Status.Text = "MODO: DESTRUIÇÃO"
+        Status.TextColor3 = Color3.fromRGB(255, 0, 0)
+    else
+        PowerBtn.Text = "ATIVAR PODER MÁXIMO"
+        PowerBtn.BackgroundColor3 = Color3.fromRGB(30, 0, 0)
+        Stroke.Color = Color3.fromRGB(255, 0, 0)
+        Status.Text = "MODO: STANDBY"
+        Status.TextColor3 = Color3.fromRGB(100, 100, 100)
+    end
+end)
+
+Mini.MouseButton1Click:Connect(function() Main.Visible = false G.Visible = true end)
+G.MouseButton1Click:Connect(function() Main.Visible = true G.Visible = false end)
+
+UltimateAttack()
